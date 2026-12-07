@@ -4,7 +4,7 @@ import Link from 'next/link';
 export default function LandingPage() {
   return (
     <main>
-      <nav id="header" className="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+      <nav id="header" className="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm" style={{ backgroundColor: '#5a1a2b' }}>
         <div className="container-fluid">
           <Link className="navbar-brand d-flex align-items-center" href="/">
             <Image 
@@ -29,7 +29,7 @@ export default function LandingPage() {
                 </Link>
               </li>
             </ul>
-            <Link href="/login" className="btn btn-outline-success me-2 px-4">
+            <Link href="/login" className="btn btn-warning me-2 px-4">
               LOGIN
             </Link>
           </div>
@@ -49,7 +49,7 @@ export default function LandingPage() {
           <div className="container text-start text-white">
             <div className="row">
               <div className="col-md-8 col-lg-6">
-                <h4 className="display-5 fw-bold mb-3">Pleasantville Community Theater</h4>
+                <h4 className="display-5 fw-bold mb-3 text-warning">Pleasantville Community Theater</h4>
                 <p className="lead d-none d-lg-block">
                   El teatro comunitario de Pleasantville brinda a la entidad la
                   posibilidad de apreciar el talento local.
