@@ -13,10 +13,10 @@ async function clave() {
 }
 
 const aBase64Url = (buffer) =>
-    btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    btoa(String.fromCharCode(...new Uint8Array(buffer))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 
 const desdeBase64Url = (texto) =>
-    Uint8Array.from(atob(texto.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    Uint8Array.from(atob(texto.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
 
 // Token: "<id>.<rol>.<expira en segundos epoch>.<firma>"
 export async function crearSesion(idUsuario, rol, ahoraMs = Date.now()) {
