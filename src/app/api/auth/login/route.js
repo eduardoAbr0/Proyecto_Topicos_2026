@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
 import { obtenerUsuarioPorUsername } from '@/backend/models/ModelUsuarios';
 import bcrypt from 'bcryptjs';
+import { COOKIE_SESION, DURACION_SESION_SEG, crearSesion } from '@/backend/sesion';
 
 export async function POST(request) {
     try {
         const { username, password, turnstileToken } = await request.json();
+
+        const esHttps =
+            request.headers.get('x-forwarded-proto') === 'https' ||
+            new URL(request.url).protocol === 'https:';
 
         const turnstileValidation = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
             method: 'POST',
@@ -45,23 +50,13 @@ export async function POST(request) {
         });
 
         response.cookies.set({
-            name: 'sesion_activa',
-            value: String(usuario.id_usuario),
+            name: COOKIE_SESION,
+            value: await crearSesion(usuario.id_usuario, usuario.rol === 'Admin' ? 'Admin' : 'Cliente'),
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: esHttps,
             sameSite: 'lax',
             path: '/',
-            maxAge: 60 * 5 * 10
-        });
-
-        response.cookies.set({
-            name: 'user_role',
-            value: usuario.rol ? usuario.rol : 'Cliente',
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            path: '/',
-            maxAge: 60 * 5 * 10
+            maxAge: DURACION_SESION_SEG
         });
 
         return response;

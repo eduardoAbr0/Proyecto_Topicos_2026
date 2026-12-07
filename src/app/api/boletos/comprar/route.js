@@ -2,17 +2,18 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { agregarBoleto } from '@/backend/models/ModelBoletos';
 import { boletoSchema } from '@/schemas/boletoSchema';
+import { COOKIE_SESION, verificarSesion } from '@/backend/sesion';
 
 export async function POST(request) {
     try {
         const cookieStore = await cookies();
-        const tieneSesion = cookieStore.has('sesion_activa');
+        const sesion = await verificarSesion(cookieStore.get(COOKIE_SESION)?.value);
 
-        if (!tieneSesion) {
+        if (!sesion) {
             return NextResponse.json({ status: "error", message: "Debe iniciar sesión para comprar boletos" }, { status: 401 });
         }
 
-        const idUsuario = Number(cookieStore.get('sesion_activa').value);
+        const idUsuario = sesion.id;
         const data = await request.json();
         
         if (!data) {

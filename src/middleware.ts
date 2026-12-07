@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { COOKIE_SESION, verificarSesion } from '@/backend/sesion';
 
-export function middleware(request: NextRequest) {
-    const tieneSesion = request.cookies.has('sesion_activa');
-    const rol = request.cookies.get('user_role')?.value;
+export async function middleware(request: NextRequest) {
+    const sesion = await verificarSesion(request.cookies.get(COOKIE_SESION)?.value);
+    const tieneSesion = sesion !== null;
+    const rol = sesion?.rol;
     const { pathname } = request.nextUrl;
 
     if (pathname.startsWith('/api/admin')) {
