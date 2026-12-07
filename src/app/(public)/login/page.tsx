@@ -96,6 +96,7 @@ export default function LoginPage() {
                                             value={password} onChange={(e) => setPassword(e.target.value)}
                                         />
                                     </div>
+/*
 
                                     <div className="mb-3 d-flex justify-content-center">
                                         <Turnstile
@@ -114,7 +115,7 @@ export default function LoginPage() {
                                             }}
                                         />
                                     </div>
-
+ */
                                     <div className="d-grid gap-2">
                                         <button type="submit" className="btn btn-primary">Ingresar</button>
                                     </div>
