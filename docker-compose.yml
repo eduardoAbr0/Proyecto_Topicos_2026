@@ -1,5 +1,6 @@
 services:
   app:
+    image: ed308lejo/proyecto_teatro_pleasantville:${TAG:-latest}
     build:
       context: .
       dockerfile: dockerfile

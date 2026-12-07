@@ -34,6 +34,8 @@ FROM node:${NODE_VERSION} AS builder
 
 # Set working directory
 WORKDIR /app
+ARG NEXT_PUBLIC_CLOUDFLARE_SITEKEY=1x00000000000000000000AA
+ENV NEXT_PUBLIC_CLOUDFLARE_SITEKEY=$NEXT_PUBLIC_CLOUDFLARE_SITEKEY
 
 # Copy project dependencies from dependencies stage
 COPY --from=dependencies /app/node_modules ./node_modules
