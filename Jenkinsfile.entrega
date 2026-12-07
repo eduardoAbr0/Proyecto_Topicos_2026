@@ -1,0 +1,52 @@
+pipeline {
+  agent any
+
+  environment {
+    DOCKER_IMAGE = 'ed308lejo/proyecto_teatro_pleasantville'
+    DOCKER_TAG = "${env.BUILD_NUMBER}"
+    DOCKERHUB_CREDENTIALS = credentials('DockerHub_Jenkins')
+    DOCKER_BUILDKIT = '1'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Build Docker Image') {
+      steps {
+        bat 'docker build -f dockerfile -t %DOCKER_IMAGE%:%DOCKER_TAG% .'
+      }
+    }
+
+    stage('Push to Docker Hub') {
+      steps {
+        bat '''
+          echo %DOCKERHUB_CREDENTIALS_PSW%| docker login -u %DOCKERHUB_CREDENTIALS_USR% --password-stdin || exit /b 1
+          docker push %DOCKER_IMAGE%:%DOCKER_TAG% || exit /b 1
+          docker tag %DOCKER_IMAGE%:%DOCKER_TAG% %DOCKER_IMAGE%:latest || exit /b 1
+          docker push %DOCKER_IMAGE%:latest || exit /b 1
+        '''
+      }
+      post {
+        always {
+          bat 'docker logout || exit /b 0'
+        }
+      }
+    }
+  }
+
+  post {
+    unsuccessful {
+      slackSend color: 'danger', message: "Entrega fallida | <${env.BUILD_URL}|Ver build>"
+    }
+    success {
+      slackSend color: 'good', message: "Entrega exitosa | <${env.BUILD_URL}|Ver build>"
+      echo 'Imagen publicada: disparando despliegue'
+      build job: 'Pr_Despliegue_Continuo', wait: false,
+            parameters: [string(name: 'IMAGE_TAG', value: "${env.BUILD_NUMBER}")]
+    }
+  }
+}

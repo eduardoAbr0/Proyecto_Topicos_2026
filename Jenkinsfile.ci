@@ -1,0 +1,56 @@
+pipeline {
+  agent any
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Seguridad (GitHub Actions)') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'Github_Jenkins', usernameVariable: 'GH_USER', passwordVariable: 'GH_TOKEN')]) {
+          bat 'powershell -NoProfile -ExecutionPolicy Bypass -File scripts/wait-security.ps1 -Repo eduardoAbr0/Proyecto_Topicos_2026 -Sha %GIT_COMMIT% || exit /b 1'
+        }
+      }
+    }
+
+    stage('Pruebas unitarias') {
+      steps {
+        bat 'npx --yes pnpm@12.3.4 install --frozen-lockfile || exit /b 1'
+        bat 'npx --yes pnpm@12.3.4 test:coverage || exit /b 1'
+      }
+    }
+
+    stage('SonarQube Analysis') {
+      steps {
+        script {
+          def scannerHome = tool 'SonarScanner'
+          withSonarQubeEnv('Sonarqube') {
+            bat "\"${scannerHome}\\bin\\sonar-scanner.bat\""
+          }
+        }
+      }
+    }
+  }
+
+  post {
+    success {
+      script {
+        // .deploy-target cambio entre jenkins o github para tipo despliegue
+        def target = readFile('.deploy-target').trim()
+        if (target == 'jenkins') {
+          echo 'Integracion OK: disparando entrega'
+          build job: 'Pr_Entrega_Continua', wait: false
+        } else {
+          echo "Integracion OK. Despliegue a cargo de '${target}' (.deploy-target): no se dispara la entrega de Jenkins"
+        }
+        slackSend color: 'good', message: "Integración exitosa | <${env.BUILD_URL}|Ver build>"
+      }
+    }
+    unsuccessful {
+      slackSend color: 'danger', message: "Integración fallida | <${env.BUILD_URL}|Ver build>"
+    }
+  }
+}
