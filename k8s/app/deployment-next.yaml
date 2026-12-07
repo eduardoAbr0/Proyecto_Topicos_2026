@@ -23,6 +23,8 @@ spec:
                 name: next-secret
             - secretRef:
                 name: mysql-secret
+            - secretRef:
+                name: session-secret
           env:
             - name: DB_HOST
               value: mysql
